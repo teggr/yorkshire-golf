@@ -14,44 +14,36 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AnalyticsTest {
 
     @Test
-    void sharedTemplateLoadsPostHogWithoutSimpleAnalytics() throws Exception {
+    void sharedTemplateLoadsOnlySelfHostedAnalytics() throws Exception {
         var response = new MockHttpServletResponse();
         new YorkshireGolfPageTemplate().withTitle("Test").render(response.getWriter());
         var page = Jsoup.parse(response.getContentAsString());
 
-        assertEquals(0, page.select("script[src='https://scripts.simpleanalyticscdn.com/latest.js']").size());
-        var snippets = page.select("head script").stream()
-                .filter(script -> script.data().contains("posthog.init("))
-                .toList();
-        assertEquals(1, snippets.size());
-        String snippet = snippets.get(0).data();
-        assertTrue(snippet.contains("phc_z2WcTcL5FgWEDgnSsJ3W7jKuv9XZnypq7FJKwYGRBtnv"));
-        assertTrue(snippet.contains("api_host: 'https://eu.i.posthog.com'"));
-        assertTrue(snippet.contains("/static/array.js"));
-        assertTrue(snippet.contains("p.async=!0"));
-        assertTrue(snippet.replaceAll("\\s+", " ").contains("""
-                posthog.init('phc_z2WcTcL5FgWEDgnSsJ3W7jKuv9XZnypq7FJKwYGRBtnv', {
-                    api_host: 'https://eu.i.posthog.com',
-                    defaults: '2026-05-30',
-                    person_profiles: 'identified_only',
-                    autocapture: false,
-                    disable_session_recording: true,
-                });
-                """.strip().replaceAll("\\s+", " ")));
-        assertFalse(snippet.contains("cookieless_mode"));
+        var scripts = page.select("script[src='https://analytics.rebelcraft.dev/tracker.js']");
+        assertEquals(1, scripts.size());
+        assertEquals("head", scripts.get(0).parent().tagName());
+        assertTrue(scripts.get(0).hasAttr("async"));
+        assertEquals("f720d1a3b9d54f21b877c83d14ac77eb", scripts.get(0).attr("data-site"));
+        assertFalse(page.html().toLowerCase().contains("posthog"));
+        assertFalse(page.html().toLowerCase().contains("simpleanalytics"));
     }
 
     @Test
-    void privacyPageDisclosesBothAnalyticsProvidersAndBrowserStorage() throws Exception {
+    void privacyPageDisclosesSelfHostedAnalytics() throws Exception {
         var response = new MockHttpServletResponse();
         new PrivacyPage().render(Map.of(), new MockHttpServletRequest(), response);
         String text = Jsoup.parse(response.getContentAsString()).text();
 
         assertFalse(text.contains("Simple Analytics"));
-        assertTrue(text.contains("PostHog"));
-        assertTrue(text.contains("EU cloud"));
-        assertTrue(text.contains("uses cookies and browser storage"));
-        assertFalse(text.contains("cookieless"));
-        assertTrue(text.contains("Session recording and automatic click capture are disabled"));
+        assertFalse(text.contains("PostHog"));
+        assertTrue(text.contains("self-hosted analytics"));
+        assertTrue(text.contains("page path"));
+        assertTrue(text.contains("referring hostname"));
+        assertTrue(text.contains("timezone"));
+        assertTrue(text.contains("device type"));
+        assertTrue(text.contains("browser"));
+        assertTrue(text.contains("no cookies or persistent browser identifiers"));
+        assertTrue(text.contains("Do Not Track"));
+        assertTrue(text.contains("Essential session cookies"));
     }
 }

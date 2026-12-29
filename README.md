@@ -54,18 +54,35 @@ Go to https://www.yorkshiregolf.life
 
 # Analytics
 
-The shared page template loads the PostHog JavaScript snippet. PostHog sends page
-views to the EU cloud using the public project token (not a personal API key).
-Its configuration uses
-`defaults: '2026-05-30'` and `person_profiles: 'identified_only'`, with automatic
-click capture and session recording disabled. Other options use the SDK defaults.
-PostHog uses cookies and browser storage; the site does not call `identify()` or
-send account identifiers to PostHog. This is not a cookieless configuration and
-does not add an analytics consent banner; assess applicable consent requirements
-before enabling it in production.
+The shared page template loads the self-hosted Homelab Analytics tracker from
+`https://analytics.rebelcraft.dev/tracker.js` with the site's public key. It sends
+the page path, referring hostname, timezone, device type and browser. The tracker
+uses no cookies or persistent browser identifiers and honors Do Not Track. Essential
+session cookies remain separate from analytics.
 
-After deployment, visit a page and check for its `$pageview` event in the project's
-activity feed. The previous cookieless-tracking setup step is no longer required.
+## Analytics deployment and rollback
+
+The public pages observed before this migration still loaded both previous analytics
+providers. Their markup matched release `v0.0.23`, and the latest successful release
+workflow preceded the subsequent removal of the older provider. This indicates
+release lag but does not prove which image is running. Before cutover, the deployment
+owner must verify the live image/version and routing for both hostnames.
+
+Before deploying, obtain owner approval of the privacy wording; verify that the
+analytics service is healthy, the public site key is correct, and both
+`yorkshiregolf.life` and `www.yorkshiregolf.life` are approved in its dashboard.
+Deploy through the existing release workflow only after separate authorization.
+
+After deployment, inspect both hostnames in a browser. Confirm each page loads the
+self-hosted script once and neither previous provider, and that a page load and
+normal navigation generate successful collection requests and corresponding
+dashboard pageviews. With Do Not Track enabled, confirm no collection request is
+sent. Use test activity without publishing personal data.
+
+If analytics must be rolled back, release a corrective build with the tracker removed
+and verify both hostnames again. Do not restore an older image that would re-enable
+the previous providers. If the application itself must be rolled back, use or create
+a compatible tracker-free build of the required revision instead.
 
 # Course Audit
 
