@@ -1,0 +1,21 @@
+name: Dependency review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+    # checkout the repository
+    - uses: actions/checkout@v7
+
+    # block PRs that introduce vulnerable dependencies
+    - name: Dependency review
+      uses: actions/dependency-review-action@v5.0.1
