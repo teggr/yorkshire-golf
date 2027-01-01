@@ -16,12 +16,12 @@ Produce and deploy a tagged release version of this application, then return the
 - You need a repeatable sequence with validation checks.
 
 ## Inputs
-- Confirmation that Java 21 and Maven are available.
+- Confirmation that Java 25 and Maven are available.
 
 ## Procedure
 1. Pre-checks
 - Ensure working tree is in a safe state (commit or stash unrelated changes).
-- Confirm toolchain: Java 21 and Maven wrapper available.
+- Confirm toolchain: Java 25 and Maven wrapper available.
 - Derive release version from `pom.xml` by removing the `-SNAPSHOT` suffix from the current project version.
 
 2. Set release version

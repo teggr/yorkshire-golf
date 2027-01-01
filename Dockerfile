@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 LABEL authors="robin"
 LABEL service="teggr/yorkshire-golf:${project.version}"
 COPY target/golf-tracker-*.jar app.jar
