@@ -2,7 +2,7 @@
 
 ## Scope and style
 - Keep changes small and focused.
-- Preserve the existing stack and patterns: Java 21, Spring MVC controllers, j2html page views, resource-backed YAML data.
+- Preserve the existing stack and patterns: Java 25, Spring MVC controllers, j2html page views, resource-backed YAML data.
 - Prefer existing naming and routes over introducing new terms.
 
 ## Scripts folder: Course Audit

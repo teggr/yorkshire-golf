@@ -17,7 +17,7 @@ Managed as resouces:
 
 Requires:
 
-* Java 21
+* Java 25
 * Maven
 
 ```shell
@@ -110,7 +110,7 @@ https://stackoverflow.com/questions/20966817/how-to-add-text-inside-the-doughnut
 
 ## Existing authentication architecture
 
-The application is a single Maven module using Java 21, Spring Boot 4.0.3 and
+The application is a single Maven module using Java 25, Spring Boot 4.0.3 and
 Spring Security 7.0.3. Spring MVC controllers render j2html views. JDBC repositories
 use a file-backed H2 database; Liquibase applies additive YAML changelogs at startup.
 There is no separate identity service.
@@ -261,7 +261,7 @@ these checks, provider approval or a review of current branding requirements.
 
 ## Automated verification
 
-With Java 21 selected, run the focused authentication tests, then the full suite:
+With Java 25 selected, run the focused authentication tests, then the full suite:
 
 ```shell
 ./mvnw test -Dtest=FederatedProvidersTest,FederatedSecurityTest,OidcProtocolTest,AccountActionGuardTest,ExternalIdentityServiceTest,UserRepositoryTest
